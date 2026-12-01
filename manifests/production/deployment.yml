@@ -67,6 +67,8 @@ spec:
               value: "6379"
             - name: SPRING_DATA_REDIS_PASSWORD
               value: ""
+            - name: SPRING_DATA_REDIS_DATABASE
+              value: "1"
             - name: APP_AUDIT_ENABLED
               value: "true"
           resources:
