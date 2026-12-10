@@ -17,9 +17,10 @@ class JwtTokenProviderTest {
     @BeforeEach
     void setUp() {
         jwtProperties = new JwtProperties();
-        jwtProperties.setSecretKey("404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970");
+        jwtProperties.setSecretKey("test-only-jwt-secret-key-with-sufficient-entropy-for-unit-tests-2026");
         jwtProperties.setExpirationMs(3600000L); // 1 hora
         jwtProperties.setIssuer("beathub-auth-service");
+        jwtProperties.validate();
 
         jwtTokenProvider = new JwtTokenProvider(jwtProperties);
     }
@@ -97,5 +98,19 @@ class JwtTokenProviderTest {
 
         assertTrue(jwtTokenProvider.validarToken(tokenEstandar));
         assertFalse(jwtTokenProvider.validarRefreshToken(tokenEstandar));
+    }
+
+    @Test
+    void validate_RechazaClaveDeEjemploConocida() {
+        JwtProperties invalidProps = new JwtProperties();
+        invalidProps.setSecretKey("404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970");
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, invalidProps::validate);
+        assertTrue(ex.getMessage().contains("ejemplo o placeholder"));
+
+        JwtTokenProvider sampleProvider = new JwtTokenProvider(invalidProps);
+        String forgedToken = sampleProvider.generarToken(1L, "superadmin", "admin@test.com", null, 1L,
+                List.of("ROLE_SUPER_ADMIN"), List.of("api:access"), 1L, List.of(1L));
+        assertFalse(jwtTokenProvider.validarToken(forgedToken));
     }
 }
