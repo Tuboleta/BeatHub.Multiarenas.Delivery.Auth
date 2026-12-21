@@ -46,7 +46,6 @@ class AzureSsoValidatorServiceTest {
         objectMapper = new ObjectMapper();
 
         validatorService = new AzureSsoValidatorService(properties, restClient, objectMapper);
-
         // Generar par de claves RSA reales para pruebas
         KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
         generator.initialize(2048);
